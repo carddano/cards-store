@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cards Servers Store | Rust Console Edition</title>
+<meta name="description" content="VIP queue skip and supporter perks for the Cards Rust Console Edition servers.">
+<style>
+  :root {
+    --bg: #111214;
+    --panel: #1b1d21;
+    --line: #2c2f35;
+    --text: #e9e6df;
+    --muted: #a19d94;
+    --accent: #f2a33a;
+    --accent-dark: #c47a17;
+    --ok: #7cc47f;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+
+  .stripe {
+    height: 10px;
+    background: repeating-linear-gradient(-45deg, var(--accent) 0 14px, #111 14px 28px);
+  }
+  header.hero {
+    padding: 64px 0 48px;
+    border-bottom: 1px solid var(--line);
+    background:
+      repeating-linear-gradient(90deg, transparent 0 58px, rgba(255,255,255,.035) 58px 62px),
+      linear-gradient(180deg, #17181b, var(--bg));
+  }
+  .tag {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent-dark);
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+  h1 {
+    font-size: clamp(36px, 6vw, 60px);
+    line-height: 1.05;
+    margin: 18px 0 12px;
+    letter-spacing: -.01em;
+  }
+  .lead { font-size: 19px; color: var(--muted); max-width: 640px; margin: 0; }
+  .servers { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .server {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 15px;
+  }
+  .server b { color: var(--text); }
+  .server span { color: var(--muted); }
+
+  section { padding: 56px 0; border-bottom: 1px solid var(--line); }
+  h2 { font-size: 28px; margin: 0 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+  }
+  .card.featured { border-color: var(--accent-dark); box-shadow: 0 0 0 1px var(--accent-dark) inset; }
+  .card .badge {
+    align-self: flex-start;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: var(--accent);
+    color: #1a1204;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+  }
+  .card h3 { margin: 0 0 4px; font-size: 22px; }
+  .price { font-size: 30px; font-weight: 800; margin: 6px 0 2px; }
+  .price small { font-size: 15px; font-weight: 500; color: var(--muted); }
+  .where { font-size: 14px; color: var(--muted); margin: 0 0 14px; }
+  .card ul { list-style: none; padding: 0; margin: 0 0 22px; flex: 1; }
+  .card li { padding: 6px 0 6px 26px; position: relative; border-top: 1px solid var(--line); }
+  .card li:first-child { border-top: 0; }
+  .card li::before { content: "✓"; position: absolute; left: 2px; color: var(--ok); font-weight: 700; }
+  .btn {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 13px 16px;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #1a1204;
+    border: 0;
+    cursor: pointer;
+  }
+  .btn:hover { background: #ffb755; }
+  .btn.soon { background: #2a2c31; color: var(--muted); cursor: default; }
+
+  .steps { counter-reset: s; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+  .step { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px; }
+  .step::before {
+    counter-increment: s;
+    content: counter(s);
+    display: inline-grid;
+    place-items: center;
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #1a1204;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+  .step h3 { margin: 0 0 6px; font-size: 18px; }
+  .step p { margin: 0; color: var(--muted); }
+  .warn {
+    margin-top: 22px;
+    background: #2a1f10;
+    border: 1px solid var(--accent-dark);
+    border-radius: 8px;
+    padding: 14px 18px;
+  }
+
+  details { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { color: var(--muted); margin: 10px 0 0; }
+
+  footer { padding: 36px 0 60px; color: var(--muted); font-size: 14px; }
+  footer p { margin: 6px 0; }
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="tag">Rust Console Edition</span>
+    <h1>Cards Servers Store</h1>
+    <p class="lead">Skip the queue with VIP and support the servers. Everything you buy goes to your gamertag in game, usually within a minute or two.</p>
+    <div class="servers" id="servers"></div>
+  </div>
+</header>
+
+<main>
+  <section id="shop">
+    <div class="wrap">
+      <h2>Store</h2>
+      <p class="sub">Prices are in US dollars. Payment is handled securely by Stripe.</p>
+      <div class="grid" id="products"></div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p class="sub">Three steps, no account needed.</p>
+      <div class="steps">
+        <div class="step"><h3>Join the server once</h3><p>Play on the server at least once, so it knows your gamertag.</p></div>
+        <div class="step"><h3>Buy and type your gamertag</h3><p>At checkout, type your Xbox gamertag or PSN ID exactly as it shows in game.</p></div>
+        <div class="step"><h3>Get it in game</h3><p>Our bot delivers it within a minute or two. If you're offline, it waits until you're back on.</p></div>
+      </div>
+      <div class="warn"><b>Check your gamertag spelling.</b> We can only deliver to the exact name you type. If something goes wrong, message us in Discord with your receipt.</div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <h2>Questions</h2>
+      <details><summary>What does VIP do?</summary><p>VIP uses the game's own VIP rank, which lets you skip the server queue when it's full. You also get the VIP role in our Discord.</p></details>
+      <details><summary>Can I cancel VIP?</summary><p>Yes, cancel at any time from the link in your Stripe receipt email. VIP stays active until the end of the month you paid for.</p></details>
+      <details><summary>Does buying anything give an advantage in fights?</summary><p>No. We don't sell weapons, armor or prison points. Everyone earns their progress by playing.</p></details>
+      <details><summary>I bought something and didn't get it.</summary><p>Make sure you're online on the right server and the gamertag matches exactly. If it still hasn't arrived after 10 minutes, message us in Discord with your receipt email.</p></details>
+      <details><summary>What happens if I'm banned?</summary><p>Breaking the server rules can lead to a ban, and purchases are not refunded for bans.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p id="discord-line"></p>
+    <p>The Cards servers are unofficial community servers. We are not affiliated with or endorsed by Facepunch Studios or Double Eleven. Rust is a trademark of Facepunch Studios.</p>
+    <p>All sales are processed by Stripe. Purchases are for use on the Cards servers only.</p>
+  </div>
+</footer>
+
+<script>
+/* ================================================================
+   STORE SETTINGS - edit this part to change the store.
+   For each product, paste its Stripe Payment Link into "link".
+   A product with an empty link shows "Coming soon".
+   ================================================================ */
+const STORE = {
+  discord: "",   // your Discord invite link, e.g. "https://discord.gg/xxxx"
+
+  servers: [
+    { name: "Cards Prison", note: "prison server" },
+    { name: "Cards Aim Train", note: "1v1 / 2v2 aim training" }
+  ],
+
+  products: [
+    {
+      name: "VIP",
+      badge: "Most popular",
+      price: "$5",
+      per: "/ month",
+      where: "Cards Prison",
+      perks: [
+        "Skip the queue when the server is full",
+        "VIP role in Discord",
+        "Cancel any time"
+      ],
+      link: ""
+    },
+    {
+      name: "Supporter",
+      price: "$10",
+      per: "one time",
+      where: "Cards Prison",
+      perks: [
+        "Your gamertag on the Supporter wall in the lobby",
+        "Supporter role in Discord",
+        "Helps keep the servers online"
+      ],
+      link: ""
+    },
+    {
+      name: "Donation",
+      price: "Any amount",
+      per: "",
+      where: "All Cards servers",
+      perks: [
+        "Pay what you want",
+        "Every dollar goes to server costs",
+        "Thank you!"
+      ],
+      link: ""
+    }
+  ]
+};
+/* ================================================================ */
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+document.getElementById("servers").innerHTML = STORE.servers
+  .map(s => `<div class="server"><b>${esc(s.name)}</b> <span>${esc(s.note)}</span></div>`).join("");
+
+document.getElementById("products").innerHTML = STORE.products.map(p => `
+  <div class="card${p.badge ? " featured" : ""}">
+    ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ""}
+    <h3>${esc(p.name)}</h3>
+    <div class="price">${esc(p.price)} <small>${esc(p.per)}</small></div>
+    <p class="where">${esc(p.where)}</p>
+    <ul>${p.perks.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    ${/^https:\/\//.test(p.link)
+      ? `<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">Buy ${esc(p.name)}</a>`
+      : `<span class="btn soon">Coming soon</span>`}
+  </div>`).join("");
+
+document.getElementById("discord-line").innerHTML = /^https:\/\//.test(STORE.discord)
+  ? `Need help? <a href="${esc(STORE.discord)}" target="_blank" rel="noopener">Join our Discord</a>.`
+  : "Need help? Message us in our Discord.";
+</script>
+</body>
+</html>
