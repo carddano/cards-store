@@ -117,6 +117,16 @@
   .btn:hover { background: #ffb755; }
   .btn.soon { background: #2a2c31; color: var(--muted); cursor: default; }
 
+  .sec-title { font-size: 21px; margin: 34px 0 6px; color: var(--accent); }
+  .sec-title:first-child { margin-top: 0; }
+  .sec-note { color: var(--muted); margin: 0 0 16px; }
+  .sec-title + .grid { margin-top: 14px; }
+  .opts { display: grid; gap: 10px; }
+  .opt { border-top: 1px solid var(--line); padding-top: 12px; }
+  .opt-price { margin-bottom: 8px; }
+  .opt-price b { font-size: 22px; }
+  .opt-price small { color: var(--muted); }
+  .opt-label { color: var(--muted); font-size: 14px; text-transform: uppercase; letter-spacing: .06em; margin-right: 4px; }
   .steps { counter-reset: s; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
   .step { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px; }
   .step::before {
@@ -156,7 +166,7 @@
   <div class="wrap">
     <span class="tag">Rust Console Edition</span>
     <h1>Cards Servers Store</h1>
-    <p class="lead">Skip the queue with VIP, grab kits and support the servers. Everything you buy goes to your gamertag in game, usually within a minute or two.</p>
+    <p class="lead">Skip the queue with VIP, unlock every mine, grab kits and points, and support the servers. Everything you buy goes to your gamertag in game, usually within a minute or two.</p>
     <div class="servers" id="servers"></div>
   </div>
 </header>
@@ -166,7 +176,7 @@
     <div class="wrap">
       <h2>Store</h2>
       <p class="sub">Prices are in US dollars. Payment is handled securely by Stripe.</p>
-      <div class="grid" id="products"></div>
+      <div id="products"></div>
     </div>
   </section>
 
@@ -187,7 +197,10 @@
     <div class="wrap">
       <h2>Questions</h2>
       <details><summary>What does VIP do?</summary><p>VIP uses the game's own VIP rank, which lets you skip the server queue when it's full. That's all it does: no extra items or power.</p></details>
-      <details><summary>Can I cancel VIP?</summary><p>Yes, cancel at any time from the link in your Stripe receipt email. VIP stays active until the end of the month you paid for.</p></details>
+      <details><summary>How do I get my kit?</summary><p>Spawn in the lobby (join the server or respawn) and the bot gives you your kit. You can get it again every 12 hours, so up to twice a day. Monthly kits work while your subscription is active. Lifetime kits never run out.</p></details>
+      <details><summary>What's the difference between Mine Skip for this wipe and Lifetime?</summary><p>Both unlock every mine right away. "This wipe" lasts until the next prison wipe. "Lifetime" unlocks every mine again automatically after each wipe.</p></details>
+      <details><summary>Where do bought prison points go?</summary><p>To the account you linked with /prank in our Discord. If you haven't linked yet, your points wait until you do.</p></details>
+      <details><summary>Can I cancel a monthly purchase?</summary><p>Yes, cancel VIP or a monthly kit at any time from the link in your Stripe receipt email. It stays active until the end of the month you paid for.</p></details>
       <details><summary>I bought something and didn't get it.</summary><p>Make sure you're online on the right server and the gamertag matches exactly. If it still hasn't arrived after 10 minutes, message us in Discord with your receipt email.</p></details>
       <details><summary>What happens if I'm banned?</summary><p>Breaking the server rules can lead to a ban, and purchases are not refunded for bans.</p></details>
     </div>
@@ -216,41 +229,63 @@ const STORE = {
     { name: "Cards Aim Train", note: "1v1 / 2v2 aim training" }
   ],
 
-  products: [
+  // Each section is a row of cards. Each card can have several buy options
+  // (for example Monthly and Lifetime), each with its own Stripe link.
+  sections: [
     {
-      name: "VIP",
-      badge: "Skip the queue",
-      price: "$5",
-      per: "/ month",
-      where: "Cards Prison",
-      perks: [
-        "Skip the queue when the server is full",
-        "Cancel any time"
-      ],
-      link: "https://buy.stripe.com/aFa00k5v24Weboe7THgYU00"
+      title: "VIP and Mine Skip",
+      products: [
+        { name: "VIP", badge: "Skip the queue", where: "Cards Prison",
+          perks: ["Skip the queue when the server is full", "Cancel any time"],
+          options: [{ label: "Monthly", price: "$5", per: "/ month", link: "https://buy.stripe.com/aFa00k5v24Weboe7THgYU00" }] },
+        { name: "Mine Skip", badge: "Unlock every mine", where: "Cards Prison",
+          perks: ["Unlocks every mine right away", "No need to save up prison points", "Lifetime comes back after every wipe"],
+          options: [
+            { label: "This wipe", price: "$8", per: "", link: "" },
+            { label: "Lifetime", price: "$30", per: "", link: "" }
+          ] }
+      ]
     },
     {
-      name: "Kits",
-      price: "Coming soon",
-      per: "",
-      where: "Cards Prison",
-      perks: [
-        "In-game kits delivered to your gamertag",
-        "Prices announced soon"
-      ],
-      link: ""
+      title: "Kits",
+      note: "Your kit is given to you when you spawn in the lobby, up to twice a day (every 12 hours).",
+      products: [
+        { name: "Starter Kit", where: "Cards Prison",
+          perks: ["Hoodie, pants and boots", "Pickaxe and revolver with 64 ammo", "5 bandages", "350 scrap"],
+          options: [{ label: "Monthly", price: "$4", per: "/ month", link: "" }, { label: "Lifetime", price: "$20", per: "", link: "" }] },
+        { name: "Miner Kit", where: "Cards Prison",
+          perks: ["Jackhammer", "Salvaged icepick", "3 syringes", "800 scrap"],
+          options: [{ label: "Monthly", price: "$7", per: "/ month", link: "" }, { label: "Lifetime", price: "$35", per: "", link: "" }] },
+        { name: "Medic Kit", where: "Cards Prison",
+          perks: ["Crossbow with 20 arrows", "6 syringes and 4 large medkits", "10 bandages", "200 scrap"],
+          options: [{ label: "Monthly", price: "$5", per: "/ month", link: "" }, { label: "Lifetime", price: "$25", per: "", link: "" }] },
+        { name: "Raider Kit", where: "Cards Prison",
+          perks: ["MP5 and Thompson with 384 pistol ammo", "Roadsign jacket, kilt and coffee can helmet", "4 syringes", "400 scrap"],
+          options: [{ label: "Monthly", price: "$10", per: "/ month", link: "" }, { label: "Lifetime", price: "$50", per: "", link: "" }] },
+        { name: "Warlord Kit", badge: "Best kit", where: "Cards Prison",
+          perks: ["AK with 256 rifle ammo", "Metal facemask and chest plate, roadsign kilt", "5 large medkits", "750 scrap"],
+          options: [{ label: "Monthly", price: "$15", per: "/ month", link: "" }, { label: "Lifetime", price: "$75", per: "", link: "" }] }
+      ]
     },
     {
-      name: "Donation",
-      price: "Any amount",
-      per: "",
-      where: "All Cards servers",
-      perks: [
-        "Pay what you want",
-        "Every dollar goes to server costs",
-        "Thank you!"
-      ],
-      link: ""
+      title: "Prison Points",
+      note: "Points go to the account you linked with /prank in Discord. Link first so they arrive right away.",
+      products: [
+        { name: "500 Points", where: "Cards Prison", perks: ["Added to your prison points"],
+          options: [{ label: "Buy", price: "$3", per: "", link: "" }] },
+        { name: "1,500 Points", badge: "Popular", where: "Cards Prison", perks: ["Added to your prison points"],
+          options: [{ label: "Buy", price: "$8", per: "", link: "" }] },
+        { name: "4,000 Points", badge: "Best value", where: "Cards Prison", perks: ["Added to your prison points"],
+          options: [{ label: "Buy", price: "$18", per: "", link: "" }] }
+      ]
+    },
+    {
+      title: "Support the servers",
+      products: [
+        { name: "Donation", where: "All Cards servers",
+          perks: ["Pay what you want", "Every dollar goes to server costs", "Thank you!"],
+          options: [{ label: "Donate", price: "Any amount", per: "", link: "" }] }
+      ]
     }
   ]
 };
@@ -261,16 +296,25 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 document.getElementById("servers").innerHTML = STORE.servers
   .map(s => `<div class="server"><b>${esc(s.name)}</b> <span>${esc(s.note)}</span></div>`).join("");
 
-document.getElementById("products").innerHTML = STORE.products.map(p => `
-  <div class="card${p.badge ? " featured" : ""}">
-    ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ""}
-    <h3>${esc(p.name)}</h3>
-    <div class="price">${esc(p.price)} <small>${esc(p.per)}</small></div>
-    <p class="where">${esc(p.where)}</p>
-    <ul>${p.perks.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
-    ${/^https:\/\//.test(p.link)
-      ? `<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">Buy ${esc(p.name)}</a>`
+const isLink = l => /^https:\/\//.test(l || "");
+const optionHtml = (p, o) => `
+  <div class="opt">
+    <div class="opt-price"><span class="opt-label">${esc(o.label)}</span> <b>${esc(o.price)}</b> <small>${esc(o.per || "")}</small></div>
+    ${isLink(o.link)
+      ? `<a class="btn" href="${esc(o.link)}" target="_blank" rel="noopener">Buy${p.options.length > 1 ? " " + esc(o.label) : ""}</a>`
       : `<span class="btn soon">Coming soon</span>`}
+  </div>`;
+document.getElementById("products").innerHTML = STORE.sections.map(sec => `
+  <h3 class="sec-title">${esc(sec.title)}</h3>
+  ${sec.note ? `<p class="sec-note">${esc(sec.note)}</p>` : ""}
+  <div class="grid">${sec.products.map(p => `
+    <div class="card${p.badge ? " featured" : ""}">
+      ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ""}
+      <h3>${esc(p.name)}</h3>
+      <p class="where">${esc(p.where)}</p>
+      <ul>${p.perks.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      <div class="opts">${p.options.map(o => optionHtml(p, o)).join("")}</div>
+    </div>`).join("")}
   </div>`).join("");
 
 document.getElementById("discord-line").innerHTML = /^https:\/\//.test(STORE.discord)
