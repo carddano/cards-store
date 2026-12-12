@@ -156,7 +156,7 @@
   <div class="wrap">
     <span class="tag">Rust Console Edition</span>
     <h1>Cards Servers Store</h1>
-    <p class="lead">Skip the queue with VIP and support the servers. Everything you buy goes to your gamertag in game, usually within a minute or two.</p>
+    <p class="lead">Skip the queue with VIP, grab kits and support the servers. Everything you buy goes to your gamertag in game, usually within a minute or two.</p>
     <div class="servers" id="servers"></div>
   </div>
 </header>
@@ -186,9 +186,8 @@
   <section id="faq">
     <div class="wrap">
       <h2>Questions</h2>
-      <details><summary>What does VIP do?</summary><p>VIP uses the game's own VIP rank, which lets you skip the server queue when it's full. You also get the VIP role in our Discord.</p></details>
+      <details><summary>What does VIP do?</summary><p>VIP uses the game's own VIP rank, which lets you skip the server queue when it's full. That's all it does: no extra items or power.</p></details>
       <details><summary>Can I cancel VIP?</summary><p>Yes, cancel at any time from the link in your Stripe receipt email. VIP stays active until the end of the month you paid for.</p></details>
-      <details><summary>Does buying anything give an advantage in fights?</summary><p>No. We don't sell weapons, armor or prison points. Everyone earns their progress by playing.</p></details>
       <details><summary>I bought something and didn't get it.</summary><p>Make sure you're online on the right server and the gamertag matches exactly. If it still hasn't arrived after 10 minutes, message us in Discord with your receipt email.</p></details>
       <details><summary>What happens if I'm banned?</summary><p>Breaking the server rules can lead to a ban, and purchases are not refunded for bans.</p></details>
     </div>
@@ -220,26 +219,24 @@ const STORE = {
   products: [
     {
       name: "VIP",
-      badge: "Most popular",
+      badge: "Skip the queue",
       price: "$5",
       per: "/ month",
       where: "Cards Prison",
       perks: [
         "Skip the queue when the server is full",
-        "VIP role in Discord",
         "Cancel any time"
       ],
       link: ""
     },
     {
-      name: "Supporter",
-      price: "$10",
-      per: "one time",
+      name: "Kits",
+      price: "Coming soon",
+      per: "",
       where: "Cards Prison",
       perks: [
-        "Your gamertag on the Supporter wall in the lobby",
-        "Supporter role in Discord",
-        "Helps keep the servers online"
+        "In-game kits delivered to your gamertag",
+        "Prices announced soon"
       ],
       link: ""
     },
