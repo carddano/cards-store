@@ -117,6 +117,34 @@
   .btn:hover { background: #ffb755; }
   .btn.soon { background: #2a2c31; color: var(--muted); cursor: default; }
 
+
+  .kit { margin: 0 0 22px; flex: 1; }
+  .kit-row { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 12px 0 6px; }
+  .kit-row:first-child { margin-top: 2px; }
+  .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .slot {
+    position: relative;
+    aspect-ratio: 1;
+    background: radial-gradient(circle at 50% 40%, #34373d, #24262b 70%);
+    border: 1px solid #3a3d44;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .slot img { width: 78%; height: 78%; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0,0,0,.55)); }
+  .slot .qty {
+    position: absolute; right: 4px; bottom: 2px;
+    font-size: 12px; font-weight: 800; color: #fff;
+    text-shadow: 0 1px 2px #000, 0 0 4px #000;
+  }
+  .slot:hover { border-color: var(--accent-dark); }
+  .kit-list { margin: 14px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--muted); columns: 2; column-gap: 14px; }
+  .card .kit-list li { padding: 2px 0; border: 0; break-inside: avoid; }
+  .card .kit-list li::before { content: none; }
+  .kit-list b { color: var(--text); font-weight: 700; }
+  .worth { margin: 0 0 14px; font-size: 14px; color: var(--ok); font-weight: 600; }
+
   .sec-title { font-size: 21px; margin: 34px 0 6px; color: var(--accent); }
   .sec-title:first-child { margin-top: 0; }
   .sec-note { color: var(--muted); margin: 0 0 16px; }
@@ -251,20 +279,33 @@ const STORE = {
       note: "Claim your kit in game with the emote wheel: I need wood (Starter), I need stones (Miner), I need water (Medic), I need low grade fuel (Raider), I need scrap (Warlord). Every 6 hours.",
       products: [
         { name: "Starter Kit", where: "Cards Prison",
-          perks: ["Hoodie, pants and boots", "Pickaxe and revolver with 64 ammo", "5 bandages", "350 scrap"],
+          gear: [["hoodie", 1, "Hoodie"], ["pants", 1, "Pants"], ["boots", 1, "Boots"]],
+          belt: [["pickaxe", 1, "Pickaxe"], ["revolver", 1, "Revolver"], ["bandage", 5, "Bandages"]],
+          inv:  [["ammo-pistol", 64, "Pistol ammo"], ["scrap", 350, "Scrap"]],
           options: [{ label: "Monthly", price: "$4", per: "/ month", link: "https://buy.stripe.com/6oUfZif5CagygIy0rfgYU01" }, { label: "Lifetime", price: "$20", per: "", link: "https://buy.stripe.com/7sY00kaPmdsK63U1vjgYU02" }] },
         { name: "Miner Kit", where: "Cards Prison",
-          perks: ["Jackhammer", "Salvaged icepick", "3 syringes", "800 scrap"],
+          gear: [["cloth-head", 1, "Head wrap"], ["cloth-shirt", 1, "Shirt"], ["cloth-pants", 1, "Pants and shoes"]],
+          belt: [["jackhammer", 1, "Jackhammer"], ["salvaged-icepick", 1, "Salvaged icepick"], ["syringe", 3, "Syringes"]],
+          inv:  [["scrap", 800, "Scrap"]],
           options: [{ label: "Monthly", price: "$7", per: "/ month", link: "https://buy.stripe.com/5kQdRa7DacoG8c2ei5gYU03" }, { label: "Lifetime", price: "$35", per: "", link: "https://buy.stripe.com/dRmfZi1eM4Weboec9XgYU04" }] },
         { name: "Medic Kit", where: "Cards Prison",
-          perks: ["Crossbow with 20 arrows", "6 syringes and 4 large medkits", "10 bandages", "200 scrap"],
+          belt: [["custom-smg", 1, "Custom SMG"], ["syringe", 6, "Syringes"], ["largemedkit", 4, "Large medkits"]],
+          inv:  [["ammo-pistol", 128, "Pistol ammo"], ["bandage", 10, "Bandages"], ["scrap", 200, "Scrap"]],
           options: [{ label: "Monthly", price: "$5", per: "/ month", link: "https://buy.stripe.com/9B6bJ20aIewOcsi6PDgYU05" }, { label: "Lifetime", price: "$25", per: "", link: "https://buy.stripe.com/dRmdRa4qY4We63U0rfgYU06" }] },
         { name: "Raider Kit", where: "Cards Prison",
-          perks: ["MP5 and Thompson with 384 pistol ammo", "Roadsign jacket, kilt and coffee can helmet", "4 syringes", "400 scrap"],
+          gear: [["roadsign-jacket", 1, "Roadsign jacket"], ["roadsign-kilt", 1, "Roadsign kilt"], ["coffeecan-helmet", 1, "Coffee can helmet"]],
+          belt: [["mp5", 1, "MP5"], ["thompson", 1, "Thompson"], ["syringe", 4, "Syringes"]],
+          inv:  [["ammo-pistol", 384, "Pistol ammo"], ["scrap", 400, "Scrap"]],
           options: [{ label: "Monthly", price: "$10", per: "/ month", link: "https://buy.stripe.com/9B6aEY2iQ4We1NE1vjgYU07" }, { label: "Lifetime", price: "$50", per: "", link: "https://buy.stripe.com/eVq00k7Da88qeAqfm9gYU08" }] },
         { name: "Warlord Kit", badge: "Best kit", where: "Cards Prison",
-          perks: ["AK with 256 rifle ammo", "Metal facemask and chest plate, roadsign kilt", "5 large medkits", "750 scrap"],
-          options: [{ label: "Monthly", price: "$15", per: "/ month", link: "https://buy.stripe.com/bJe3cw0aIbkCdwmc9XgYU09" }, { label: "Lifetime", price: "$75", per: "", link: "https://buy.stripe.com/00w9AU9LidsK77YgqdgYU0a" }] }
+          gear: [["metal-facemask", 1, "Metal facemask"], ["metal-chestplate", 1, "Metal chest plate"], ["roadsign-kilt", 1, "Roadsign kilt"]],
+          belt: [["ak", 1, "AK"], ["largemedkit", 5, "Large medkits"]],
+          inv:  [["ammo-rifle", 256, "Rifle ammo"], ["scrap", 750, "Scrap"]],
+          options: [{ label: "Monthly", price: "$15", per: "/ month", link: "https://buy.stripe.com/bJe3cw0aIbkCdwmc9XgYU09" }, { label: "Lifetime", price: "$75", per: "", link: "https://buy.stripe.com/00w9AU9LidsK77YgqdgYU0a" }] },
+        { name: "Pure Ore Tea Kit", badge: "New", where: "Cards Prison",
+          worth: "Worth 5,000 scrap in game",
+          belt: [["pure-ore-tea", 1, "Pure ore tea"]],
+          options: [{ label: "Monthly", price: "$10", per: "/ month", link: "" }, { label: "Lifetime", price: "$50", per: "", link: "" }] }
       ]
     },
     {
@@ -296,6 +337,22 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 document.getElementById("servers").innerHTML = STORE.servers
   .map(s => `<div class="server"><b>${esc(s.name)}</b> <span>${esc(s.note)}</span></div>`).join("");
 
+// Kit contents: item pictures come from img/items/<id>.webp (cut from in-game screenshots).
+const ROWS = [["gear", "Wear"], ["belt", "Belt"], ["inv", "Inventory"]];
+const slotHtml = ([id, n, name]) => `
+  <div class="slot" title="${esc((n > 1 ? n + " x " : "") + name)}">
+    <img src="img/items/${esc(id)}.webp" alt="${esc(name)}" loading="lazy">
+    ${n > 1 ? `<span class="qty">x${esc(n)}</span>` : ""}
+  </div>`;
+const kitHtml = p => {
+  const all = ROWS.flatMap(([k]) => p[k] || []);
+  return `<div class="kit">
+    ${ROWS.filter(([k]) => p[k] && p[k].length).map(([k, label]) => `
+      <div class="kit-row">${label}</div>
+      <div class="slots">${p[k].map(slotHtml).join("")}</div>`).join("")}
+    <ul class="kit-list">${all.map(([, n, name]) => `<li>${n > 1 ? `<b>${esc(n)}</b> ` : ""}${esc(name)}</li>`).join("")}</ul>
+  </div>`;
+};
 const isLink = l => /^https:\/\//.test(l || "");
 const optionHtml = (p, o) => `
   <div class="opt">
@@ -312,7 +369,8 @@ document.getElementById("products").innerHTML = STORE.sections.map(sec => `
       ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ""}
       <h3>${esc(p.name)}</h3>
       <p class="where">${esc(p.where)}</p>
-      <ul>${p.perks.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      ${p.worth ? `<p class="worth">${esc(p.worth)}</p>` : ""}
+      ${(p.gear || p.belt || p.inv) ? kitHtml(p) : `<ul>${p.perks.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`}
       <div class="opts">${p.options.map(o => optionHtml(p, o)).join("")}</div>
     </div>`).join("")}
   </div>`).join("");
