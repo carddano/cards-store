@@ -145,6 +145,17 @@
   .kit-list b { color: var(--text); font-weight: 700; }
   .worth { margin: 0 0 14px; font-size: 14px; color: var(--ok); font-weight: 600; }
 
+  .wipe {
+    margin-top: 22px;
+    display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+    background: #2a1414; border: 1px solid #8f2b2b; border-radius: 8px; padding: 10px 16px;
+  }
+  .wipe .w-label { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: #ff9b9b; font-weight: 700; }
+  .wipe .w-time { font-size: 22px; font-weight: 800; color: #ffd34d; font-variant-numeric: tabular-nums; }
+  .wipe .w-date { font-size: 14px; color: var(--muted); }
+  .wipe-note { font-size: 13px; color: #ffd34d; margin: -6px 0 8px; }
+  .keep { font-size: 13px; color: var(--ok); margin: 0 0 8px; }
+
   .sec-title { font-size: 21px; margin: 34px 0 6px; color: var(--accent); }
   .sec-title:first-child { margin-top: 0; }
   .sec-note { color: var(--muted); margin: 0 0 16px; }
@@ -196,6 +207,7 @@
     <h1>Cards Servers Store</h1>
     <p class="lead">Skip the queue with VIP, unlock every mine, grab kits and points, and support the servers. Everything you buy goes to your gamertag in game, usually within a minute or two.</p>
     <div class="servers" id="servers"></div>
+    <div class="wipe" id="wipe" hidden><span class="w-label">Next prison wipe</span><span class="w-time" id="wipe-time"></span><span class="w-date" id="wipe-date"></span></div>
   </div>
 </header>
 
@@ -226,8 +238,9 @@
       <h2>Questions</h2>
       <details><summary>What does VIP do?</summary><p>VIP uses the game's own VIP rank, which lets you skip the server queue when it's full. That's all it does: no extra items or power.</p></details>
       <details><summary>How do I get my kit?</summary><p>Use the emote wheel in game: <b>I need wood</b> for Starter, <b>I need stones</b> for Miner, <b>I need water</b> for Medic, <b>I need low grade fuel</b> for Raider <b>I need scrap</b> for Warlord and <b>I need metal fragments</b> for Pure Ore Tea. You can claim it again every 6 hours. If you try too early, the game shows how long is left. Monthly kits work while your subscription is active. Lifetime kits never run out.</p></details>
-      <details><summary>What's the difference between Mine Skip for this wipe and Lifetime?</summary><p>Both unlock every mine right away. "This wipe" lasts until the next prison wipe. "Lifetime" unlocks every mine again automatically after each wipe.</p></details>
+      <details><summary>What's the difference between Mine Skip for this wipe and Lifetime?</summary><p>Both unlock every mine right away. "This wipe" lasts until the next prison wipe (the countdown at the top of this page shows when that is). "Lifetime" unlocks every mine again automatically after each wipe.</p></details>
       <details><summary>Where do bought prison points go?</summary><p>To the account you linked with /prank in our Discord. If you haven't linked yet, your points wait until you do.</p></details>
+      <details><summary>Do my prison points reset when the prison wipes?</summary><p>Points you buy here carry over to the next wipe. Points you earn by playing (and points given by staff) reset to 0 at every wipe, like before. If you spend some points, the ones you earned are used up first, so whatever is left of your bought points stays with you.</p></details>
       <details><summary>Can I cancel a monthly purchase?</summary><p>Yes, cancel VIP or a monthly kit at any time from the link in your Stripe receipt email. It stays active until the end of the month you paid for.</p></details>
       <details><summary>I bought something and didn't get it.</summary><p>Make sure you're online on the right server and the gamertag matches exactly. If it still hasn't arrived after 10 minutes, message us in Discord with your receipt email.</p></details>
       <details><summary>What happens if I'm banned?</summary><p>Breaking the server rules can lead to a ban, and purchases are not refunded for bans.</p></details>
@@ -250,7 +263,12 @@
    A product with an empty link shows "Coming soon".
    ================================================================ */
 const STORE = {
-  discord: "",   // your Discord invite link, e.g. "https://discord.gg/xxxx"
+  discord: "",
+
+  // Prison wipe schedule. Must match the in-game "Next prison wipe" bubble (/pwipe panel).
+  // first: a wipe time, US Eastern. everyDays: days between wipes. If you move the wipe in game,
+  // change "first" here to the new date.
+  wipe: { first: "2026-12-26 00:00", everyDays: 14 },   // your Discord invite link, e.g. "https://discord.gg/xxxx"
 
   servers: [
     { name: "Cards Prison", note: "prison server" },
@@ -267,6 +285,7 @@ const STORE = {
           perks: ["Skip the queue when the server is full", "Cancel any time"],
           options: [{ label: "Monthly", price: "$5", per: "/ month", link: "https://buy.stripe.com/aFa00k5v24Weboe7THgYU00" }] },
         { name: "Mine Skip", badge: "Unlock every mine", where: "Cards Prison",
+          wipeNote: true,
           perks: ["Unlocks every mine right away", "No need to save up prison points", "Lifetime comes back after every wipe"],
           options: [
             { label: "This wipe", price: "$8", per: "", link: "https://buy.stripe.com/6oU8wQ7Da4We0JAfm9gYU0b" },
@@ -310,7 +329,7 @@ const STORE = {
     },
     {
       title: "Prison Points",
-      note: "Points go to the account you linked with /prank in Discord. Link first so they arrive right away.",
+      note: "Bought points carry over to the next wipe. Points you earn by playing still reset. Points go to the account you linked with /prank in Discord, so link first and they arrive right away.",
       products: [
         { name: "500 Points", where: "Cards Prison", perks: ["Added to your prison points"],
           options: [{ label: "Buy", price: "$3", per: "", link: "https://buy.stripe.com/3cIbJ22iQ74m77Yde1gYU0d" }] },
@@ -353,6 +372,36 @@ const kitHtml = p => {
     <ul class="kit-list">${all.map(([, n, name]) => `<li>${n > 1 ? `<b>${esc(n)}</b> ` : ""}${esc(name)}</li>`).join("")}</ul>
   </div>`;
 };
+// Next wipe: the same rule as the bot (Eastern wall clock, moves on everyDays when a date passes).
+function etToUtc(y, m, d, h, mi) {
+  // UTC time when it is y-m-d h:mi in New York (handles daylight saving).
+  let t = Date.UTC(y, m - 1, d, h + 5, mi);
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour12: false, hour: "2-digit" }).format(new Date(t));
+  return t - ((Number(parts) % 24) - h) * 3600000;
+}
+function nextWipe(now) {
+  const m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec((STORE.wipe || {}).first || "");
+  if (!m) return null;
+  const every = Number(STORE.wipe.everyDays) || 14;
+  const day = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  for (let i = 0; i < 2000; i++) {
+    const t = etToUtc(day.getUTCFullYear(), day.getUTCMonth() + 1, day.getUTCDate(), +m[4], +m[5]);
+    if (t > now) return t;
+    day.setUTCDate(day.getUTCDate() + every);
+  }
+  return null;
+}
+function showWipe() {
+  const at = nextWipe(Date.now());
+  if (!at) return;
+  const left = Math.max(0, at - Date.now()), d = Math.floor(left / 86400000), h = Math.floor(left / 3600000) % 24, mi = Math.floor(left / 60000) % 60;
+  const text = d ? `${d}d ${h}h ${mi}m` : `${h}h ${mi}m`;
+  document.getElementById("wipe").hidden = false;
+  document.getElementById("wipe-time").textContent = text;
+  document.getElementById("wipe-date").textContent = new Date(at).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+  document.querySelectorAll(".wipe-left").forEach(e => e.textContent = text);
+}
+
 const isLink = l => /^https:\/\//.test(l || "");
 const optionHtml = (p, o) => `
   <div class="opt">
@@ -370,10 +419,14 @@ document.getElementById("products").innerHTML = STORE.sections.map(sec => `
       <h3>${esc(p.name)}</h3>
       <p class="where">${esc(p.where)}</p>
       ${p.worth ? `<p class="worth">${esc(p.worth)}</p>` : ""}
+      ${p.wipeNote ? `<p class="wipe-note">"This wipe" lasts until the next wipe: <span class="wipe-left"></span></p>` : ""}
       ${(p.gear || p.belt || p.inv) ? kitHtml(p) : `<ul>${p.perks.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`}
       <div class="opts">${p.options.map(o => optionHtml(p, o)).join("")}</div>
     </div>`).join("")}
   </div>`).join("");
+
+showWipe();
+setInterval(showWipe, 30000);
 
 document.getElementById("discord-line").innerHTML = /^https:\/\//.test(STORE.discord)
   ? `Need help? <a href="${esc(STORE.discord)}" target="_blank" rel="noopener">Join our Discord</a>.`
