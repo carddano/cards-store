@@ -182,6 +182,16 @@
   }
   .step h3 { margin: 0 0 6px; font-size: 18px; }
   .step p { margin: 0; color: var(--muted); }
+  .codebox { background: #1d2024; border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; margin: 0 0 28px; }
+  .codebox h3 { margin: 0 0 6px; font-size: 19px; }
+  .codebox p { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
+  .codebox .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .codebox input { font: 700 20px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .2em; text-transform: uppercase; width: 11ch; padding: 10px 12px; border-radius: 6px; border: 1px solid #3a3d44; background: #121416; color: #fff; }
+  .codebox .state { font-weight: 700; }
+  .codebox .state.ok { color: var(--ok); }
+  .codebox .state.bad { color: #ff7a6b; }
+  .codebox.has-code { border-color: var(--ok); }
+  .btn.locked { background: #2a2c31; color: var(--muted); }
   .warn {
     margin-top: 22px;
     background: #2a1f10;
@@ -216,6 +226,14 @@
     <div class="wrap">
       <h2>Store</h2>
       <p class="sub">Prices are in US dollars. Payment is handled securely by Stripe.</p>
+      <div class="codebox" id="codebox">
+        <h3>Your store code</h3>
+        <p>Link your gamertag in our Discord with <b>/prank</b>, then type <b>/pkits</b> to get your code. Everything you buy then goes straight to your linked gamertag, so a typo can't lose your purchase.</p>
+        <div class="row">
+          <input id="code" maxlength="6" autocomplete="off" spellcheck="false" placeholder="ABC123" aria-label="Store code">
+          <span class="state" id="code-state"></span>
+        </div>
+      </div>
       <div id="products"></div>
     </div>
   </section>
@@ -223,13 +241,13 @@
   <section id="how">
     <div class="wrap">
       <h2>How it works</h2>
-      <p class="sub">Three steps, no account needed.</p>
+      <p class="sub">Three steps.</p>
       <div class="steps">
-        <div class="step"><h3>Join the server once</h3><p>Play on the server at least once, so it knows your gamertag.</p></div>
-        <div class="step"><h3>Buy and type your gamertag</h3><p>At checkout, type your Xbox gamertag or PSN ID exactly as it shows in game.</p></div>
-        <div class="step"><h3>Get it in game</h3><p>Our bot delivers it within a minute or two. If you're offline, it waits until you're back on.</p></div>
+        <div class="step"><h3>Link in Discord</h3><p>Join the server once, then in our Discord use <b>/prank</b> to link your gamertag.</p></div>
+        <div class="step"><h3>Get your store code</h3><p>Type <b>/pkits</b> in Discord. Copy your code into the box above the store, or use the link it gives you.</p></div>
+        <div class="step"><h3>Buy and get it in game</h3><p>Our bot delivers it to your linked gamertag within a minute or two. If you're offline, it waits until you're back on.</p></div>
       </div>
-      <div class="warn"><b>Check your gamertag spelling.</b> We can only deliver to the exact name you type. If something goes wrong, message us in Discord with your receipt.</div>
+      <div class="warn"><b>Your code is yours.</b> Anything bought with it goes to the gamertag linked to your Discord. Checkout still asks for your gamertag as a backup. If something goes wrong, message us in Discord with your receipt.</div>
     </div>
   </section>
 
@@ -403,13 +421,21 @@ function showWipe() {
 }
 
 const isLink = l => /^https:\/\//.test(l || "");
+// Store codes come from /pkits in Discord (only after /prank linking). Same letters as the bot uses.
+const CODE_RE = /^[A-HJ-NP-Z2-9]{6}$/;
+const cleanCode = v => String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+let storeCode = "";
+const buyLink = l => l + (l.includes("?") ? "&" : "?") + "client_reference_id=" + encodeURIComponent(storeCode);
 const optionHtml = (p, o) => `
   <div class="opt">
     <div class="opt-price"><span class="opt-label">${esc(o.label)}</span> <b>${esc(o.price)}</b> <small>${esc(o.per || "")}</small></div>
-    ${isLink(o.link)
-      ? `<a class="btn" href="${esc(o.link)}" target="_blank" rel="noopener">Buy${p.options.length > 1 ? " " + esc(o.label) : ""}</a>`
-      : `<span class="btn soon">Coming soon</span>`}
+    ${!isLink(o.link)
+      ? `<span class="btn soon">Coming soon</span>`
+      : storeCode
+        ? `<a class="btn" href="${esc(buyLink(o.link))}" target="_blank" rel="noopener">Buy${p.options.length > 1 ? " " + esc(o.label) : ""}</a>`
+        : `<a class="btn locked" href="#codebox">Enter your store code</a>`}
   </div>`;
+function renderProducts() {
 document.getElementById("products").innerHTML = STORE.sections.map(sec => `
   <h3 class="sec-title">${esc(sec.title)}</h3>
   ${sec.note ? `<p class="sec-note">${esc(sec.note)}</p>` : ""}
@@ -424,8 +450,26 @@ document.getElementById("products").innerHTML = STORE.sections.map(sec => `
       <div class="opts">${p.options.map(o => optionHtml(p, o)).join("")}</div>
     </div>`).join("")}
   </div>`).join("");
-
 showWipe();
+}
+
+// The code box: from ?code=... (the link /pkits gives), else the last code typed on this device.
+const codeInput = document.getElementById("code"), codeState = document.getElementById("code-state");
+function setCode(raw, remember) {
+  const c = cleanCode(raw).slice(0, 6);
+  if (codeInput.value !== c) codeInput.value = c;
+  storeCode = CODE_RE.test(c) ? c : "";
+  document.getElementById("codebox").classList.toggle("has-code", !!storeCode);
+  codeState.className = "state" + (storeCode ? " ok" : c.length === 6 ? " bad" : "");
+  codeState.textContent = storeCode ? "✓ Code entered. Buy buttons are ready." : c.length === 6 ? "That doesn't look like a store code. Check /pkits." : "";
+  try { if (remember) storeCode ? localStorage.setItem("cardsStoreCode", storeCode) : localStorage.removeItem("cardsStoreCode"); } catch (e) {}
+  renderProducts();
+}
+codeInput.addEventListener("input", () => setCode(codeInput.value, true));
+let startCode = new URLSearchParams(location.search).get("code");
+try { startCode = startCode || localStorage.getItem("cardsStoreCode"); } catch (e) {}
+setCode(startCode || "", !!startCode);
+
 setInterval(showWipe, 30000);
 
 document.getElementById("discord-line").innerHTML = /^https:\/\//.test(STORE.discord)
